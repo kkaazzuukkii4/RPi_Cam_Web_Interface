@@ -8,6 +8,7 @@
    $options_mm = array('Average' => 'average', 'Spot' => 'spot', 'Backlit' => 'backlit', 'Matrix' => 'matrix');
    $options_em = array('Off' => 'off', 'Auto' => 'auto', 'Night' => 'night', 'Nightpreview' => 'nightpreview', 'Backlight' => 'backlight', 'Spotlight' => 'spotlight', 'Sports' => 'sports', 'Snow' => 'snow', 'Beach' => 'beach', 'Verylong' => 'verylong', 'Fixedfps' => 'fixedfps');
    $options_wb = array('Off' => 'off', 'Auto' => 'auto', 'Sun' => 'sun', 'Cloudy' => 'cloudy', 'Shade' => 'shade', 'Tungsten' => 'tungsten', 'Fluorescent' => 'fluorescent', 'Incandescent' => 'incandescent', 'Flash' => 'flash', 'Horizon' => 'horizon', 'Greyworld' => 'greyworld');
+   $options_fo = array('Continuous' => 'continuous', 'Auto' => 'auto', 'Manual' => 'manual');
 // Remove some options (Colourpoint and colourbalance kill the camera)
    //$options_ie = array('None' => 'none', 'Negative' => 'negative', 'Solarise' => 'solarise', 'Sketch' => 'sketch', 'Denoise' => 'denoise', 'Emboss' => 'emboss', 'Oilpaint' => 'oilpaint', 'Hatch' => 'hatch', 'Gpen' => 'gpen', 'Pastel' => 'pastel', 'Watercolour' => 'watercolour', 'Film' => 'film', 'Blur' => 'blur', 'Saturation' => 'saturation', 'Colourswap' => 'colourswap', 'Washedout' => 'washedout', 'Posterise' => 'posterise', 'Colourpoint' => 'colourpoint', 'ColourBalance' => 'colourbalance', 'Cartoon' => 'cartoon', 'DeInterlaceDouble' => 'deinterlacedouble', 'DeInterlaceAdv' => 'deinterlaceadv', 'DeInterlaceFast' => 'deinterlacefast');
    $options_ie = array('None' => 'none', 'Negative' => 'negative', 'Solarise' => 'solarise', 'Sketch' => 'sketch', 'Denoise' => 'denoise', 'Emboss' => 'emboss', 'Oilpaint' => 'oilpaint', 'Hatch' => 'hatch', 'Gpen' => 'gpen', 'Pastel' => 'pastel', 'Watercolour' => 'watercolour', 'Film' => 'film', 'Blur' => 'blur', 'Saturation' => 'saturation', 'Colourswap' => 'colourswap', 'Washedout' => 'washedout', 'Posterise' => 'posterise', 'Cartoon' => 'cartoon');
@@ -126,6 +127,14 @@
             $cvalue = $config[$selKey];
             if ($cvalue == 'background') $cvalue = 2;
             break;
+         case 'focus_mode':
+            if (array_key_exists($selKey, $config)) {
+               $focus_mode = preg_split('/\s+/', trim($config[$selKey]));
+               $cvalue = $focus_mode[0];
+            } else {
+               $cvalue = 'continuous';
+            }
+            break;
          default: $cvalue = $config[$selKey]; break;
       }
       if ($cvalue == 'false') $cvalue = 0;
@@ -154,6 +163,18 @@
          case 'watchdog_interval':
             if (array_key_exists($selKey, $config)) {
                $value = $config[$selKey] / 10;
+            } else {
+               $value = 0;
+            }
+            break;
+         case 'lens_position':
+            if (array_key_exists('focus_mode', $config)) {
+               $focus_mode = preg_split('/\s+/', trim($config['focus_mode']));
+               if (array_key_exists(1, $focus_mode)) {
+                  $value = $focus_mode[1];
+               } else {
+                  $value = 0;
+               }
             } else {
                $value = 0;
             }
@@ -436,6 +457,10 @@
                         <tr>
                            <td>White Balance, default 'auto':</td>
                            <td><select onchange="send_cmd('wb ' + this.value)"><?php makeOptions($options_wb, 'white_balance'); ?></select></td>
+                        </tr>
+                        <tr>
+                           <td>Focus mode, default 'continuous' (manual position 0...3200, 0 = infinity):</td>
+                           <td><select onchange="send_cmd('fo ' + this.value)"><?php makeOptions($options_fo, 'focus_mode'); ?></select> <?php makeInput('lens_position', 5, null, 'number'); ?><input type="button" value="OK" onclick="send_cmd('fo manual ' + document.getElementById('lens_position').value)"></td>
                         </tr>
                         <tr>
                            <td>White Balance Gains (x100):</td>
