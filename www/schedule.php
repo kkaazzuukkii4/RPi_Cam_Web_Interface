@@ -496,7 +496,9 @@ function cmdHelp() {
    }
    
    function getCurrentLocalTime($Minutes) {
-      $localTime = strftime("%H:%M");
+      // getTimeOffset() accepts numeric offsets or timezone names; gmdate() stays
+      // timezone-independent, so adding the offset is correct for both forms.
+      $localTime = gmdate("H:i", time() + getTimeOffset() * 3600);
       if ($Minutes) {
          $localTime = substr($localTime,0,2) * 60 + substr($localTime,3,2);
       }
@@ -536,7 +538,7 @@ function cmdHelp() {
    function isDayActive($period) {
       global $schedulePars;
 	  $days = $schedulePars[SCHEDULE_DAYS];
-	  $day = strftime("%w");
+	  $day = gmdate("w", time() + getTimeOffset() * 3600);
 	  return in_array($day,$days[$period]);
    }
    
@@ -784,7 +786,7 @@ function cmdHelp() {
                   if ($lastOnCommand < 0) {
                      //No capture in progress, Check if day period changing
                      $newDayPeriod = dayPeriod();
-					 $newDay = strftime("%w");
+					 $newDay = gmdate("w", time() + getTimeOffset() * 3600);
 //                     if ($newDayPeriod != $lastDayPeriod || (($newDay != $lastDay) && ($schedulePars[SCHEDULE_DAYMODE] == SCHEDULE_MODE_FIXED))) {
                      if ($newDayPeriod != $lastDayPeriod) {
                         writeLog("New period detected $newDayPeriod");
